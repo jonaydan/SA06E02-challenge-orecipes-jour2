@@ -1,5 +1,8 @@
 <script>
+
   import { onMount } from 'svelte';
+  import Icon from "@iconify/svelte"; // Ajoute cette ligne
+
   
   // Déclare une variable réactive pour stocker les recettes
   let recipes = $state([]);
@@ -56,7 +59,6 @@ newRecipe.id = nextId.toString();
   }
 
 </script>
-
 <div class="container">
   <header>
     <a href="/">
@@ -69,15 +71,15 @@ newRecipe.id = nextId.toString();
   <form onsubmit={handleSubmit}>
     <fieldset>
       <legend>Ajouter une recette</legend>
-      <div>
+      <div class="form-group">
         <label for="title">Titre</label>
         <input type="text" id="title" bind:value={newRecipe.title} required>
       </div>
-      <div>
+      <div class="form-group">
         <label for="image">URL de l'image</label>
         <input type="text" id="image" bind:value={newRecipe.image} required>
       </div>
-      <div>
+      <div class="form-group">
         <label for="description">Description</label>
         <textarea id="description" bind:value={newRecipe.description} required></textarea>
       </div>
@@ -92,7 +94,18 @@ newRecipe.id = nextId.toString();
       <img src={recipe.image} alt={recipe.title}>
       <h2>{recipe.title}</h2>
       <p>{recipe.description}</p>
-      <button onclick={() => handleDelete(recipe.id)}>Supprimer</button>
+      <div class="button-group">
+        <button onclick={() => handleDelete(recipe.id)} aria-label="Supprimer">
+          <div class="btn-icon">
+            <Icon icon="typcn:times-outline" width="20" height="20" />
+          </div>
+        </button>
+        <button onclick={() => handleLike(recipe.id)} aria-label="J'aime">
+          <div class="btn-icon">
+            <Icon icon="mdi:heart-outline" width="20" height="20" />
+          </div>
+        </button>
+      </div>
     </article>
   {/each}
 </section>
@@ -116,6 +129,7 @@ newRecipe.id = nextId.toString();
     border-radius: 5px;
     padding: 1rem;
     box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+    position: relative;
   }
 
   form {
@@ -160,5 +174,19 @@ newRecipe.id = nextId.toString();
 
   button:hover {
     background: #45a049;
+  }
+
+  .btn-icon {
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+  }
+
+  .button-group {
+    display: flex;
+    gap: 10px;
+    position: absolute;
+    top: 10px;
+    flex-end: 10px;
   }
 </style>
