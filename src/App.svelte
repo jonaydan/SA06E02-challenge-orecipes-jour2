@@ -13,6 +13,7 @@
     image: '',
     description: ''
   };
+     let editRecipe = null;
 
   // Fonction pour récupérer les recettes depuis l'API
   async function getRecipes() {
@@ -88,6 +89,32 @@ newRecipe.id = nextId.toString();
   </form>
 </section>
 
+{#if editRecipe}
+<section>
+  <form onsubmit={handleUpdate}>
+    <fieldset>
+      <legend>Modifier une recette</legend>
+      <div class="form-group">
+        <label for="edit-title">Titre</label>
+        <input type="text" id="edit-title" bind:value={editRecipe.title} required>
+      </div>
+      <div class="form-group">
+        <label for="edit-image">URL de l'image</label>
+        <input type="text" id="edit-image" bind:value={editRecipe.image} required>
+      </div>
+      <div class="form-group">
+        <label for="edit-description">Description</label>
+        <textarea id="edit-description" bind:value={editRecipe.description} required></textarea>
+      </div>
+      <div class="form-group">
+        <button type="submit">Mettre à jour</button>
+        <button type="button" onclick={() => editRecipe = null}>Annuler</button>
+      </div>
+    </fieldset>
+  </form>
+</section>
+{/if}
+
 <section class="recipes">
   {#each recipes as recipe}
     <article>
@@ -105,9 +132,26 @@ newRecipe.id = nextId.toString();
             <Icon icon="mdi:heart-outline" width="20" height="20" />
           </div>
         </button>
+        <button onclick={() => handleEdit(recipe)} aria-label="Modifier">
+          <div class="btn-icon">
+            <Icon icon="typcn:edit" width="20" height="20" />
+          </div>
+        </button>
       </div>
     </article>
   {/each}
+</section>
+<section class="favorite-recipes">
+  <h2>Recettes Aimées</h2>
+  <div class="recipes">
+    {#each recipes.filter(recipe => recipe.liked) as recipe}
+      <article>
+        <img src={recipe.image} alt={recipe.title}>
+        <h3>{recipe.title}</h3>
+        <p>{recipe.description}</p>
+      </article>
+    {/each}
+  </div>
 </section>
 
 <style>
@@ -187,6 +231,6 @@ newRecipe.id = nextId.toString();
     gap: 10px;
     position: absolute;
     top: 10px;
-    flex-end: 10px;
+    right: 10px;
   }
 </style>
