@@ -7,13 +7,14 @@
   // Déclare une variable réactive pour stocker les recettes
   let recipes = $state([]);
 
-  // Variable pour stocker les données du formulaire
-  let newRecipe = {
+  // Variable pour stocker les données du formulaire ($state pour la réactivité)
+  let newRecipe = $state({
     title: '',
     image: '',
     description: ''
-  };
-     let editRecipe = null;
+  });
+  // $state : sans ça, ouvrir/fermer le formulaire d'édition ne rafraîchit pas l'interface
+  let editRecipe = $state(null);
 
   // Fonction pour récupérer les recettes depuis l'API
   async function getRecipes() {
@@ -29,11 +30,10 @@
   // Fonction pour ajouter une recette via l'API
   async function handleSubmit(event) {
     event.preventDefault();
-    // Calcul du nouvel ID
-      const lastIndex = recipes.length - 1;
-      const idMax = recipes[lastIndex].id;
-      const nextId = parseInt(idMax) + 1;
-newRecipe.id = nextId.toString();
+    // Calcul du nouvel ID : on prend le maximum des ids existants
+    // (l'ancien code plantait si la liste était vide : recipes[-1].id)
+    const idMax = recipes.reduce((max, r) => Math.max(max, parseInt(r.id) || 0), 0);
+    const nextId = idMax + 1;
 
     // Envoie la nouvelle recette à l'API
     await fetch('http://localhost:3000/recipes', {
@@ -41,7 +41,7 @@ newRecipe.id = nextId.toString();
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(newRecipe),
+      body: JSON.stringify({ ...newRecipe, id: nextId.toString() }),
     });
 
     // Réinitialise le formulaire et recharge les recettes
@@ -56,6 +56,35 @@ newRecipe.id = nextId.toString();
     });
 
     // Recharge les recettes après suppression
+    await getRecipes();
+  }
+
+  // Ouvre le formulaire d'édition pré-rempli avec la recette choisie
+  function handleEdit(recipe) {
+    editRecipe = { ...recipe };
+  }
+
+  // Enregistre la recette modifiée via l'API
+  async function handleUpdate(event) {
+    event.preventDefault();
+    await fetch(`http://localhost:3000/recipes/${editRecipe.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(editRecipe),
+    });
+    editRecipe = null;
+    await getRecipes();
+  }
+
+  // Ajoute/retire le "j'aime" d'une recette
+  async function handleLike(id) {
+    const recipe = recipes.find((r) => r.id === id);
+    if (!recipe) return;
+    await fetch(`http://localhost:3000/recipes/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ liked: !recipe.liked }),
+    });
     await getRecipes();
   }
 
